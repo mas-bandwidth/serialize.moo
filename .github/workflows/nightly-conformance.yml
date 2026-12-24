@@ -1,5 +1,4 @@
-# serialize.moo nightly conformance: a functional test, nightly, on the
-# fleet's self-hosted runners, holding this port to the CURRENT C/C++ data in
+# serialize.moo nightly conformance: a functional test, nightly, holding this port to the CURRENT C/C++ data in
 # mas-bandwidth/serialize, not only to the copy vendored here.
 #
 # ci.yml proves the port against its vendored conformance/ and
@@ -40,11 +39,10 @@ concurrency:
 
 jobs:
   conformance:
-    name: the port against mas-bandwidth/serialize main, on the fleet
-    # The fleet's self-hosted runners serve this repository only: a fork's copy
-    # of this workflow never runs on them.
+    name: the port against mas-bandwidth/serialize main
+    # this repository only: a fork's copy does not spend its nights on it
     if: github.repository == 'mas-bandwidth/serialize.moo'
-    runs-on: [self-hosted, Linux, X64, nightly]
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Runner
@@ -62,7 +60,7 @@ jobs:
 
       # The reference's own build and conformance ctest: its runner over the
       # corpus and every negative control, at the commit this port is held to.
-      # cmake and the C++ compiler are the ones make dist-moo already uses here.
+      # cmake and the C++ compiler are the image's, as for make dist-moo.
       - name: Build the C++ reference and run its conformance ctest
         working-directory: ${{ runner.temp }}/serialize
         run: |

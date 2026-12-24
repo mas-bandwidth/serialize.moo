@@ -6,7 +6,7 @@ whose numbers are Q48.16 fixed point. It is the bottom layer under the schema
 port to moo, the way serialize.luau is under schema's Luau leg.
 
 **The reference.** serialize (C++, `serialize.h`) and its standard,
-`STANDARD.md` format 2.0. serialize.go is the closest worked reference and
+`STANDARD.md` format 2.1. serialize.go is the closest worked reference and
 supplies the order of every check, the panic texts and the 128-bit
 semantics. serialize.luau (branch `sprint/serialize-luau`) supplies the shape
 of a script port: the holders, the streams, the runner. All are read, never
@@ -14,18 +14,22 @@ imported.
 
 **The vendored standard.** `STANDARD.md`, `IMPLEMENTING.md`, `conformance/`
 and `conformance-controls/` (the unknown-operation control and the 18
-`*.expected` lists) are VERBATIM copies of mas-bandwidth/serialize at tag
-v2.1.4 (`65e43ca1fef11362300f2ca569a7177c2718f20a`, format 2.0, standard 2.1:
+`*.expected` lists) are VERBATIM copies of mas-bandwidth/serialize at commit
+`0ecb1471b012cd55120243ea31bb47b68393d73c` (format 2.1, serialize v2.3.0:
 the `rejected` refusal reason, its `reject` vectors and controls, and the
-uniform rules U1 to U16 in IMPLEMENTING.md). CI diffs them against the tag; a
-change arrives by re-vendoring from a new tag with `tools/revendor.sh <ref>`.
+uniform rules U1 to U16 in IMPLEMENTING.md). CI diffs them against that commit; a
+change arrives by re-vendoring from a new one with `tools/revendor.sh <ref>`.
 
-**Format 2.0.** The wire carries only integers and bytes, and every value has
-exactly one encoding (STANDARD.md, Format version). Against 1.1: `float` and
+**Format 2.1.** The wire carries only integers and bytes, and every value has
+exactly one encoding (STANDARD.md, Format version). Format 2.0 changed these against 1.1: `float` and
 `double` carry finite values only; a `compressed_float` decode that is not
 finite is refused; `int_relative`'s absolute tier is canonical; `end` is new;
 `wstring` is gone; and every refusal names its reason. Every finite value 1.1
 could carry keeps its exact bytes.
+Against 2.0, one operation changed: `int_relative`'s five bounded tiers hold
+exactly 4, 16, 256, 4096 and 65536 values (2 to 5, 6 to 21, 22 to 277, 278 to
+4373, 4374 to 69909), so each payload is one bit less. A 2.1 endpoint and a 2.0
+one misread each other's `int_relative` fields.
 
 **The moo pin.** moo release v1.3.0
 (`f60f0239f41c6c0a827ecee44a7f9539c5798068`, the commit the tag names): the
@@ -43,8 +47,8 @@ on a refusal.
 
 | entry | what |
 |---|---|
-| `VERSION` | `"2.1.3"` (the port release: its tag is `v2.1.3`, checked by `tools/check-ci.sh`; not the vendored reference's release) |
-| `FORMAT_VERSION` | `"2.0"` |
+| `VERSION` | `"2.2.0"` (the port release: its tag is `v2.2.0`, checked by `tools/check-ci.sh`; not the vendored reference's release) |
+| `FORMAT_VERSION` | `"2.1"` |
 | `Refusal` | the reasons, STANDARD.md's closed list: `PastEnd` (`"past_end"`), `ValueOutOfRange`, `NonzeroPadding`, `TrailingData`, `NonFiniteFloat`, `InvalidUtf8`, `EmbeddedNul`, `NonCanonical`, and `Rejected` (`"rejected"`, standard 2.1: the caller's own refusal); `stream:error()` returns one |
 | `WriteStream.new(buffer)`, `ReadStream.new(buffer)`, `MeasureStream.new()` | the streams |
 | `Continue(stream, holder)`, `Until(stream, holder)` | sentinel loops that end on hostile data |
@@ -217,7 +221,7 @@ moo's primary float API (IMPLEMENTING.md U15) and the forms the conformance
 runner drives, move the IEEE pattern itself, byte for byte: -0, the subnormals and the values
 past 2^47, which STANDARD.md requires a reader to return bit exact
 (float-negative-zero, double-smallest-positive-denormal, float-largest-finite
-and their neighbours) and no moo number can hold. Under format 2.0 they carry
+and their neighbours) and no moo number can hold. Since format 2.0 they carry
 **finite patterns only**: a pattern whose exponent field is all ones is refused
 on read as `non_finite_float`, tested on the raw bits before the holder is
 written, and trapped on write and measure as write misuse (U9). Under 1.1 they also relayed NaN payloads and the
@@ -343,7 +347,7 @@ control loads it through `../` and sees it raise).
   behaviour planted back. Nothing of a control ships.
 - **The differential fuzz** (`make fuzz`, `fuzz/`): moo has no
   coverage-guided fuzzer, so, as serialize.lua and serialize.luau do, a Go
-  test (`fuzz/differential_test.go`, serialize.go v2.0.0 pinned in
+  test (`fuzz/differential_test.go`, serialize.go v2.2.0 pinned in
   `fuzz/go.mod`) generates random programs over every operation (bits,
   bits64, bool, uint8 to uint128, int, int64, int128, fixed on both storage
   widths, `serializeFixedNumber`, int_relative, float, double,
@@ -365,8 +369,8 @@ control loads it through `../` and sees it raise).
   ranges one bit wider, and the run must fail on the writers' bytes. CI runs
   both on every push; `nightly-fuzz.yml` runs it for an hour on a seed that
   changes every night, logged, and uploads each failing program.
-- CI runs on the fleet's self-hosted runners only; `tools/check-ci.sh` refuses
-  a GitHub-hosted `runs-on`.
+- CI runs on GitHub-hosted images only (`ubuntu-24.04`, `macos-15`), because the
+  repository is public; `tools/check-ci.sh` refuses any other `runs-on`.
 
 ## The oracles
 

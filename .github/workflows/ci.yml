@@ -1,8 +1,8 @@
 # serialize.moo CI: the lints, the C oracles, moo-analyze and every test
 # directory on the pinned moo (checked in the Linux test and fuzz jobs), and
-# the vendored corpus checked against its pin. Every job runs on the fleet's
-# self-hosted runners, never on a GitHub-hosted runner (tools/check-ci.sh
-# refuses one).
+# the vendored corpus checked against its pin. The repository is public, so
+# every job runs on a pinned GitHub-hosted image (tools/check-ci.sh refuses
+# anything else).
 name: ci
 
 on:
@@ -11,12 +11,9 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
-  # GitHub evicts a cache nobody restores for 7 days, and the fleet kills a
-  # push or pull_request job at 2 minutes: a cold build of the checked moo
-  # (about 95 s on an idle bench) does not fit beside other work, so a pull
-  # request after a quiet week went red. The nightly run keeps the main
-  # branch's caches restored, and a schedule or workflow_dispatch run has no
-  # fleet time limit, so a new pin or new flags are built there.
+  # GitHub evicts a cache nobody restores for 7 days, and a cold build of moo
+  # takes longer than the 2 minutes a pull request should. The nightly run
+  # keeps the main branch's caches restored, so a pull request finds them.
   schedule:
     - cron: '41 5 * * *'   # every day at 05:41 UTC
 
@@ -33,13 +30,9 @@ jobs:
   # builds nothing, so only a change of pin or flags pays for the build.
   moo-checked:
     name: build the checked pinned moo
-    # The repository is public and these are the fleet's self-hosted runners:
-    # a pull request from a fork never runs on them.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, fleet]
-    # a push or pull_request job is held to 2 minutes by the fleet whatever
-    # this says; a schedule or workflow_dispatch run may build cold
-    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 30 || 5 }}
+    runs-on: ubuntu-24.04
+    # seconds on a cache hit; a cold build only when the pin or the flags move
+    timeout-minutes: 30
     outputs:
       key: ${{ steps.pin.outputs.key }}
     steps:
@@ -76,8 +69,8 @@ jobs:
   test:
     name: test on the checked pinned moo
     needs: moo-checked
-    runs-on: [self-hosted, Linux, X64, fleet]
-    timeout-minutes: 2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     env:
       MOO: ${{ github.workspace }}/dist/moo-checked/moo
       MOO_ANALYZE: ${{ github.workspace }}/dist/moo-checked/moo-analyze
@@ -107,8 +100,8 @@ jobs:
   fuzz:
     name: differential fuzz against serialize.go on the checked moo, and its negative control
     needs: moo-checked
-    runs-on: [self-hosted, Linux, X64, fleet]
-    timeout-minutes: 2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     env:
       MOO: ${{ github.workspace }}/dist/moo-checked/moo
       MOO_ANALYZE: ${{ github.workspace }}/dist/moo-checked/moo-analyze
@@ -143,14 +136,11 @@ jobs:
 
   corpus:
     name: STANDARD.md and the corpus match the pin
-    # The repository is public and these are the fleet's self-hosted runners:
-    # a pull request from a fork never runs on them.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, fleet]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       # A tag or a full commit.
-      SERIALIZE_REF: v2.1.4
+      SERIALIZE_REF: 0ecb1471b012cd55120243ea31bb47b68393d73c # format 2.1, serialize v2.3.0
     steps:
       - uses: actions/checkout@v4
         with:
@@ -175,11 +165,7 @@ jobs:
 
   test-arm64:
     name: test on the pinned moo (ARM64)
-    # The repository is public and these are the fleet's self-hosted runners:
-    # a pull request from a fork never runs on them. The nightly leaves the Mac
-    # alone: a cold build of the plain moo there fits in the 2-minute limit.
-    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, macOS, ARM64, fleet]
+    runs-on: macos-15
     timeout-minutes: 20
     # The moo this job builds or restores, by path: the runner's own
     # environment may name another moo, and make honours MOO and MOO_ANALYZE

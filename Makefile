@@ -99,7 +99,7 @@ toolchain:
 		echo "toolchain REFUSES: dist/moo is not the pin $(MOO_PIN); run make dist-moo"; exit 1; fi
 
 # lint: loading is closed (every require in src/ is a literal ./serialize_<name>),
-# and CI runs on the fleet only (tools/check-ci.sh).
+# and CI runs on GitHub-hosted images only (tools/check-ci.sh).
 lint:
 	@bad=$$(grep -n 'require(' src/*.moo | grep -v -- '^[^:]*:[0-9]*:--' | grep -vE 'require\("\./serialize_[a-z0-9_]+"\)' || true); \
 	if [ -n "$$bad" ]; then echo "lint: a require that is not a literal ./serialize_<name>:"; echo "$$bad"; exit 1; fi

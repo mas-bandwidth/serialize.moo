@@ -1,7 +1,7 @@
 // Package fuzz tests serialize.moo differentially against serialize.go v2, the
 // way serialize.lua and serialize.luau are tested (their fuzz/differential_test.go).
 // moo has no coverage-guided fuzzer, so the Go side generates random programs
-// over every operation of STANDARD.md format 2.0, each ending with serialize_end,
+// over every operation of STANDARD.md format 2.1, each ending with serialize_end,
 // and fuzz/driver.moo runs them under the pinned moo. For every program:
 //
 //   - the two writers must emit identical bytes, and the two measures the same bits;
@@ -398,11 +398,16 @@ func genStep(r *rand.Rand, op string) step {
 		}
 		top := uint64(math.MaxInt32 - prev - 1)
 		var diff uint64
-		switch r.IntN(3) {
+		switch r.IntN(4) {
 		case 0:
 			diff = below(r, min(top, 6))
 		case 1:
-			diff = below(r, min(top, 69914))
+			diff = below(r, min(top, 69910))
+		case 2:
+			// a tier's edge: the last difference of one tier or the first of the next
+			// (diff is one less than the difference)
+			edges := []uint64{1, 5, 21, 277, 4373, 69909}
+			diff = min(top, edges[r.IntN(len(edges))]-uint64(r.IntN(2)))
 		default:
 			diff = below(r, top)
 		}
