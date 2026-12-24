@@ -2,4 +2,4 @@ module github.com/mas-bandwidth/serialize.moo/fuzz
 
 go 1.24
 
-require github.com/mas-bandwidth/serialize.go/v2 v2.1.1
+require github.com/mas-bandwidth/serialize.go/v2 v2.2.0

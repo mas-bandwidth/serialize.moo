@@ -1,14 +1,15 @@
 #!/bin/sh
-# tools/check-ci.sh -- every job in .github/workflows runs on the fleet's
-# self-hosted runners, never on a GitHub-hosted one (DESIGN.md, "The runner").
+# tools/check-ci.sh -- every job in .github/workflows runs on a pinned
+# GitHub-hosted image, never on a self-hosted runner: the repository is public,
+# and those take no job from it (DESIGN.md, "The runner").
 # It reads the workflow files only, never the network.
 set -eu
 status=0
 for f in .github/workflows/*.yml; do
 	grep -n 'runs-on:' "$f" | while IFS= read -r line; do
 		case "$line" in
-		*self-hosted*) ;;
-		*) echo "check-ci REFUSES $f:$line: runs-on must name the fleet's self-hosted runners"; exit 1 ;;
+		*"runs-on: ubuntu-24.04"|*"runs-on: macos-15") ;;
+		*) echo "check-ci REFUSES $f:$line: runs-on must be ubuntu-24.04 or macos-15"; exit 1 ;;
 		esac
 	done || status=1
 done

@@ -2,7 +2,7 @@
 -- serialize.moo -- the entry: returns the API table (DESIGN.md, "The API").
 --
 -- serialize.moo is a bitpacking serializer for moo, wire compatible with
--- serialize (C++, STANDARD.md, format version 2.0), serialize.go and every
+-- serialize (C++, STANDARD.md, format version 2.1), serialize.go and every
 -- other port: the same values produce the same bytes. Load it as
 -- require("./serialize") from a file in the same directory; every module it
 -- loads is required as "./serialize_<name>" from this directory alone
@@ -22,8 +22,8 @@ local S = {}
 -- The port release and the wire format it implements (STANDARD.md, Format version).
 -- VERSION is this port's own release, the tag v<VERSION> (tools/check-ci.sh),
 -- never the reference's release it vendors (DESIGN.md, "The vendored standard").
-S.VERSION = "2.1.3"
-S.FORMAT_VERSION = "2.0"
+S.VERSION = "2.2.0"
+S.FORMAT_VERSION = "2.1"
 
 -- the refusal reasons, STANDARD.md's closed list: stream:error() returns one
 S.Refusal = Stream.Refusal

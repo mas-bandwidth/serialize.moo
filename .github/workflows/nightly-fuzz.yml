@@ -9,9 +9,7 @@
 # runs (the reference's nightly caches its libFuzzer corpus; this one carries
 # nothing): the coverage comes from the seed moving.
 #
-# It runs on the fleet's self-hosted nightly runners, as nightly-conformance.yml
-# does: tools/check-ci.sh refuses a GitHub-hosted runs-on (DESIGN.md, "The
-# runner"). No push or pull_request trigger: this never runs in the one-minute
+# No push or pull_request trigger: this never runs in the one-minute
 # CI path.
 name: nightly fuzz
 
@@ -35,10 +33,9 @@ concurrency:
 jobs:
   fuzz:
     name: differential fuzz against serialize.go, long, on a varying seed
-    # The fleet's self-hosted runners serve this repository only: a fork's copy
-    # of this workflow never runs on them.
+    # this repository only: a fork's copy does not spend its nights on it
     if: github.repository == 'mas-bandwidth/serialize.moo'
-    runs-on: [self-hosted, Linux, X64, nightly]
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       DURATION: ${{ inputs.duration || '3600' }}

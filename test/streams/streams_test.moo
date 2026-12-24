@@ -77,7 +77,7 @@ local function values(): any
 		cf = { value = 2.5 },
 		str = { value = "naïve café" },
 		rel = { value = 5000 },
-		far = { value = 100 + 69915 }, -- the first absolute-tier difference
+		far = { value = 100 + 69910 }, -- the first absolute-tier difference
 		tail = { value = 5 },
 		bytes = buffer.fromstring("raw\0bytes"),
 	}
@@ -525,19 +525,53 @@ function T.TestIntRelativeCanonical()
 	end
 	local ok, v, err = read(100, 101)
 	check(not ok and v == -1 and err == E.NonCanonical, "a difference of 1 in the absolute tier is non_canonical")
-	ok, v, err = read(100, 100 + 69914)
+	ok, v, err = read(100, 100 + 69909)
 	check(not ok and err == E.NonCanonical, "the last bounded difference in the absolute tier is non_canonical")
-	ok, v, err = read(100, 100 + 69915)
-	check(ok and v == 100 + 69915, "the first absolute difference is canonical")
+	ok, v, err = read(100, 100 + 69910)
+	check(ok and v == 100 + 69910, "the first absolute difference is canonical")
 	ok, v, err = read(2147483647 - 5, 2147483648)
 	check(not ok and err == E.ValueOutOfRange, "past the domain is value_out_of_range whatever the difference")
 	ok, v, err = read(100, 100)
 	check(not ok and err == E.ValueOutOfRange, "not increasing is value_out_of_range before canonical")
-	-- the writer takes the first tier that fits: 69914 is bounded-17, 69915 absolute
+	-- the writer takes the first tier that fits: 69909 is bounded-16, 69910 absolute
 	local w = serialize.WriteStream.new(buffer.create(8))
-	check(w:serializeIntRelative(0, { value = 69914 }) and w:bitsProcessed() == 6 + 17, "69914 is bounded-17")
+	check(w:serializeIntRelative(0, { value = 69909 }) and w:bitsProcessed() == 6 + 16, "69909 is bounded-16")
 	w:reset(buffer.create(8))
-	check(w:serializeIntRelative(0, { value = 69915 }) and w:bitsProcessed() == 6 + 32, "69915 is absolute")
+	check(w:serializeIntRelative(0, { value = 69910 }) and w:bitsProcessed() == 6 + 32, "69910 is absolute")
+end
+
+-- each bounded tier holds exactly a power of two values (format 2.1), so every
+-- difference costs exactly its tier's width on write and on measure, and round
+-- trips. A tier one value too long costs that tier a bit (format 2.0's were, all
+-- five), and one too short moves its neighbour: either goes red here.
+function T.TestIntRelativeTiers()
+	local tiers = { { 1, 1 }, { 5, 4 }, { 21, 7 }, { 277, 12 }, { 4373, 17 }, { 69909, 22 }, { 69910, 38 } }
+	local previous = 1000
+	local tier = 1
+	local wrong = 0
+	for difference = 1, 69910 do
+		if difference > tiers[tier][1] then
+			tier += 1
+		end
+		local bits = tiers[tier][2]
+		local current = { value = previous + difference }
+		local w = serialize.WriteStream.new(buffer.create(8))
+		local m = serialize.MeasureStream.new()
+		if not w:serializeIntRelative(previous, current) or w:bitsProcessed() ~= bits then
+			wrong += 1
+		end
+		if not m:serializeIntRelative(previous, current) or m:bitsProcessed() ~= bits then
+			wrong += 1
+		end
+		w:flush()
+		local r = serialize.ReadStream.new(w:data())
+		local h = { value = 0 }
+		if not r:serializeIntRelative(previous, h) or h.value ~= current.value or not r:serializeEnd() then
+			wrong += 1
+		end
+	end
+	check(tier == #tiers, "every tier was reached")
+	check(wrong == 0, wrong .. " of the differences 1 to 69910 cost the wrong bits or did not round trip")
 end
 
 -- Continue and Until stop at the first error, so a loop always ends on

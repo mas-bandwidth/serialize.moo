@@ -4,7 +4,7 @@
 
 ## Every field kind of the C++ reference
 
-The operations of STANDARD.md format 2.0 as serialize.h and serialize.go carry them, on all three streams (write, read, measure), byte for byte and refusal for refusal.
+The operations of STANDARD.md format 2.1 as serialize.h and serialize.go carry them, on all three streams (write, read, measure), byte for byte and refusal for refusal.
 
 <!-- nova-work:fields:start -->
 
@@ -68,12 +68,12 @@ What holds the port to the reference.
 
 | feature | serialize.moo |
 |---|:---:|
-| All 413 conformance vectors of serialize v2.1.3, discovered, never listed, every refusal for its stated reason | ✅ |
+| All 403 conformance vectors of serialize v2.3.0, discovered, never listed, every refusal for its stated reason | ✅ |
 | Every negative control: an unknown operation, and 18 sabotaged readers each failing exactly its .expected list | ✅ |
 | C oracles for the boundary and the float32 arithmetic | ✅ |
 | Loading is closed: literal ./ requires, planted shadow never loaded | ✅ |
 | moo-analyze --!strict over every source file | ✅ |
-| CI on the fleet runners | ✅ |
+| CI on GitHub-hosted runners | ✅ |
 | Differential fuzzing against serialize.go | ✅ |
 | Nightly run against moo main's head | ❌ |
 | complete | 87% |

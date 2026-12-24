@@ -14,7 +14,7 @@
  :nodes
 ((:id "serialize-moo/roadmap" :type :work-set :children ("fields" "numbers" "checks"))
   (:id "fields" :type :roadmap :title "Every field kind of the C++ reference"
-   :text ("The operations of STANDARD.md format 2.0 as serialize.h and serialize.go carry them, on all three streams (write, read, measure), byte for byte and refusal for refusal.")
+   :text ("The operations of STANDARD.md format 2.1 as serialize.h and serialize.go carry them, on all three streams (write, read, measure), byte for byte and refusal for refusal.")
    :rows
    (("bits" "bits and bits64, 1 to 64 bits")
     ("bool" "bool")
@@ -148,12 +148,12 @@
   (:id "checks" :type :roadmap :title "Checks"
    :text ("What holds the port to the reference.")
    :rows
-   (("corpus" "All 413 conformance vectors of serialize v2.1.3, discovered, never listed, every refusal for its stated reason")
+   (("corpus" "All 403 conformance vectors of serialize v2.3.0, discovered, never listed, every refusal for its stated reason")
     ("controls" "Every negative control: an unknown operation, and 18 sabotaged readers each failing exactly its .expected list")
     ("oracles" "C oracles for the boundary and the float32 arithmetic")
     ("loading" "Loading is closed: literal ./ requires, planted shadow never loaded")
     ("analyze" "moo-analyze --!strict over every source file")
-    ("ci" "CI on the fleet runners")
+    ("ci" "CI on GitHub-hosted runners")
     ("fuzz" "Differential fuzzing against serialize.go")
     ("nightly" "Nightly run against moo main's head"))
    :columns (("moo" "serialize.moo"))
@@ -166,7 +166,7 @@
     ("ci" "moo" "checks/ci")
     ("fuzz" "moo" "checks/fuzz")
     ("nightly" "moo" "checks/nightly")))
-  (:id "checks-corpus" :type :task :title "All 413 conformance vectors of serialize v2.1.3, discovered, never listed, every refusal for its stated reason" :state :done :evidence ("test/conformance TestConformanceCorpus (mas-bandwidth/serialize.moo PR #2)"))
+  (:id "checks-corpus" :type :task :title "All 403 conformance vectors of serialize v2.3.0, discovered, never listed, every refusal for its stated reason" :state :done :evidence ("test/conformance TestConformanceCorpus (mas-bandwidth/serialize.moo PR #2)"))
   (:id "checks/corpus" :type :work-set :children ("checks-corpus"))
   (:id "checks-controls" :type :task :title "Every negative control: an unknown operation, and 18 sabotaged readers each failing exactly its .expected list" :state :done :evidence ("test/conformance TestControlUnknownOperationGoesRed (mas-bandwidth/serialize.moo PR #1)" "test/conformance/controls.txt, run by tools/moorun (mas-bandwidth/serialize.moo PR #2)"))
   (:id "checks/controls" :type :work-set :children ("checks-controls"))
@@ -176,7 +176,7 @@
   (:id "checks/loading" :type :work-set :children ("checks-loading"))
   (:id "checks-analyze" :type :task :title "moo-analyze --!strict over every source file" :state :done :evidence ("make analyze (mas-bandwidth/serialize.moo PR #1)"))
   (:id "checks/analyze" :type :work-set :children ("checks-analyze"))
-  (:id "checks-ci" :type :task :title "CI on the fleet runners" :state :done :evidence (".github/workflows/ci.yml on the fleet's self-hosted runners (mas-bandwidth/serialize.moo PR #1, PR #2)"))
+  (:id "checks-ci" :type :task :title "CI on GitHub-hosted runners" :state :done :evidence (".github/workflows/ci.yml (mas-bandwidth/serialize.moo PR #1, PR #2)"))
   (:id "checks/ci" :type :work-set :children ("checks-ci"))
   (:id "checks-fuzz" :type :task :title "Differential fuzzing against serialize.go" :state :done :evidence ("fuzz/differential_test.go TestDifferentialAgainstSerializeGo with fuzz/driver.moo, make fuzz: every operation, identical bytes and measures, cross reads, mutation agreement (mas-bandwidth/serialize.moo PR #4)" "make fuzz-control: the -widen-int negative control goes red on the writers' bytes (mas-bandwidth/serialize.moo PR #4)" ".github/workflows/ci.yml fuzz job and .github/workflows/nightly-fuzz.yml, an hour nightly on a varying logged seed (mas-bandwidth/serialize.moo PR #4)"))
   (:id "checks/fuzz" :type :work-set :children ("checks-fuzz"))

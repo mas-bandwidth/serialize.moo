@@ -683,8 +683,11 @@ end
 
 -- ---------------------------------------------------------------------------
 -- int_relative (STANDARD.md int_relative; serialize.go intRelativeBuckets).
+--
+-- Each bounded tier holds exactly a power of two values (format 2.1), so its
+-- payload is 2, 4, 8, 12 or 16 bits and every pattern of it is in range.
 
-local BUCKETS = { { 2, 6 }, { 7, 23 }, { 24, 280 }, { 281, 4377 }, { 4378, 69914 } }
+local BUCKETS = { { 2, 5 }, { 6, 21 }, { 22, 277 }, { 278, 4373 }, { 4374, 69909 } }
 
 local function bitsRequired32(min: number, max: number): number
 	local diff = max - min
@@ -694,7 +697,7 @@ local function bitsRequired32(min: number, max: number): number
 	return 32 - bit32.countlz(diff)
 end
 local INT_RELATIVE_MAX = 2147483647
-local INT_RELATIVE_BOUNDED_MAX = 69914 -- the last bounded tier's top difference
+local INT_RELATIVE_BOUNDED_MAX = 69909 -- the last bounded tier's top difference
 
 function Shared.serializeIntRelative(self: StreamState, previous: number, h: any): boolean
 	-- previous's domain is judged before anything narrows it (U16)
@@ -748,7 +751,7 @@ function Shared.serializeIntRelative(self: StreamState, previous: number, h: any
 	end
 	-- every tier's reconstruction is checked against the domain and previous
 	-- (value_out_of_range); then the absolute tier is canonical too: a current
-	-- no more than 69914 above previous has a bounded encoding, and the
+	-- no more than 69909 above previous has a bounded encoding, and the
 	-- absolute one is a second encoding of it (non_canonical). Numbers hold
 	-- every value here exactly (all below 2^33), so nothing wraps.
 	local function result(reconstructed: number, absolute: boolean): boolean
